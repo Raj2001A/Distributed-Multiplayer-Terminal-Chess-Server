@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "chess.server.grpc";
+option java_outer_classname = "ChessProto";
+
+package chess;
+
+service ChessService {
+  // Bidirectional streaming for real-time moves
+  rpc StreamGame (stream GameAction) returns (stream GameEvent);
+}
+
+message GameAction {
+  string session_id = 1;
+  string player_id = 2; // UUID or name
+  
+  oneof action {
+    CreateSessionRequest create = 3;
+    JoinSessionRequest join = 4;
+    SpectateSessionRequest spectate = 5;
+    MoveRequest move = 6;
+    AIRequest ai = 7;
+  }
+}
+
+message AIRequest {
+  int32 depth = 1;
+}
+
+message CreateSessionRequest {}
+message JoinSessionRequest {}
+message SpectateSessionRequest {}
+
+message MoveRequest {
+  string algebraic_move = 1; // e.g. "e2e4"
+}
+
+message GameEvent {
+  oneof event {
+    SessionCreatedEvent session_created = 1;
+    JoinedEvent joined = 2;
+    MoveMadeEvent move_made = 3;
+    GameOverEvent game_over = 4;
+    ErrorEvent error = 5;
+    MessageEvent message = 6;
+  }
+}
+
+message SessionCreatedEvent {
+  string session_id = 1;
+}
+
+message JoinedEvent {
+  string color = 1; // "WHITE" or "BLACK" or "SPECTATOR"
+}
+
+message MoveMadeEvent {
+  string algebraic_move = 1;
+}
+
+message GameOverEvent {
+  string reason = 1;
+}
+
+message ErrorEvent {
+  string message = 1;
+}
+
+message MessageEvent {
+  string message = 1;
+}
